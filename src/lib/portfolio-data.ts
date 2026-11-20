@@ -14,12 +14,15 @@ export const FALLBACK_PROJECTS: Project[] = [
   { id: "f-3", title: "Nthumeni Architecture", url: "https://nthumeni-architecture-showcase-545e9666.altairwebs24.workers.dev/", sort_order: 30 },
   { id: "f-4", title: "Mangueze Reimagined", url: "https://mangueze-reimagined.altairwebs24.workers.dev/", sort_order: 40 },
   { id: "f-5", title: "Connect Shine", url: "https://connect-shine.altairwebs24.workers.dev/", sort_order: 50 },
-  { id: "f-7", title: "Bricksway", url: "https://bricksway.altairwebs24.workers.dev/", sort_order: 70 },
-  { id: "f-8", title: "Plutofxkid", url: "https://plutofxkid.altairwebs24.workers.dev/", sort_order: 80 },
   { id: "f-11", title: "Hotboxx", url: "https://hotboxx.co.za", sort_order: 110 },
   { id: "f-12", title: "Urbanfield", url: "https://urbanfield.altairwebs24.workers.dev", sort_order: 120 },
   { id: "f-13", title: "Mahamba Kitchen Projects", url: "https://mahamba-kitchen-projects.altairwebs24.workers.dev/", sort_order: 130 },
   { id: "f-14", title: "Flipaholics", url: "https://flipaholics.co.za", sort_order: 140 },
+  { id: "f-15", title: "Rofika Quality Kitchens", url: "https://rofikaqualitykitchens.co.za", sort_order: 150 },
+  { id: "f-16", title: "Afrimce", url: "https://afrimce.co.za", sort_order: 160 },
+  { id: "f-17", title: "Rivoningo Luxury Interiors", url: "https://rivoningo-luxury-interiors.altairwebs24.workers.dev", sort_order: 170 },
+  { id: "f-18", title: "London Civil Engineering", url: "https://london-civil-engineering.altairwebs24.workers.dev/", sort_order: 180 },
+  { id: "f-19", title: "Micro Screed Flooring", url: "https://micro-screed-flooring.altairwebs24.workers.dev", sort_order: 190 },
 ];
 
 export const ADMIN_EMAIL = "altairwebs24@gmail.com";
