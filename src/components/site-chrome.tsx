@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { useState } from "react";
+import { Menu, MessageCircle, X } from "lucide-react";
 const LOGO_URL = "/altair-logo.png";
 
 export const WHATSAPP =
@@ -10,6 +11,8 @@ export const INSTAGRAM = "https://instagram.com/altairagency_24";
 export const TIKTOK = "https://tiktok.com/@altairagency";
 
 export function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 border-b border-foreground bg-background">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
@@ -37,7 +40,27 @@ export function SiteHeader() {
         >
           <MessageCircle className="h-3.5 w-3.5" /> Quote
         </a>
+        <button
+          type="button"
+          className="inline-flex h-10 w-10 items-center justify-center border border-foreground md:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        className={`${menuOpen ? "grid" : "hidden"} border-t border-foreground md:hidden`}
+      >
+        <a href="/#why" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Why</a>
+        <a href="/#services" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Services</a>
+        <Link to="/work" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Work</Link>
+        <a href="/#contact" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-xs font-semibold uppercase tracking-widest">Contact</a>
+      </nav>
     </header>
   );
 }

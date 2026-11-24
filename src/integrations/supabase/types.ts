@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliate_partners: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          partner_code: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name: string
+          id?: string
+          partner_code: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          partner_code?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      affiliate_referrals: {
+        Row: {
+          approved_at: string | null
+          client_name: string
+          commission_amount: number
+          created_at: string
+          id: string
+          paid_at: string | null
+          partner_id: string
+          status: string
+        }
+        Insert: {
+          approved_at?: string | null
+          client_name: string
+          commission_amount?: number
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          partner_id: string
+          status?: string
+        }
+        Update: {
+          approved_at?: string | null
+          client_name?: string
+          commission_amount?: number
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          partner_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_referrals_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           created_at: string
@@ -49,7 +114,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      affiliate_commission_for_number: {
+        Args: { p_number: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
