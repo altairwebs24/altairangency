@@ -6,11 +6,13 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { captureReferralFromCurrentUrl } from "@/lib/referral-attribution";
 
 function NotFoundComponent() {
   return (
@@ -94,8 +96,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Altairagency24 — Web Design & Development" },
       { name: "twitter:description", content: "Altairagency24 builds fast, modern websites that turn visitors into customers. Web design, development, and ongoing support — DM for a free quote." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/665b12ba-f340-45d7-904e-5a1e3f510a76/id-preview-ac11a497--9dba2866-16bb-4051-a45a-2242d6b7dcd2.lovable.app-1784563757681.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/665b12ba-f340-45d7-904e-5a1e3f510a76/id-preview-ac11a497--9dba2866-16bb-4051-a45a-2242d6b7dcd2.lovable.app-1784563757681.png" },
     ],
     links: [
       {
@@ -132,6 +132,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const location = useLocation();
+
+  useEffect(() => {
+    captureReferralFromCurrentUrl();
+  }, [location.pathname, location.searchStr]);
 
   return (
     <QueryClientProvider client={queryClient}>

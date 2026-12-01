@@ -1,7 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
 import { SiteHeader, SiteFooter, WHATSAPP, EMAIL, PHONE, INSTAGRAM, TIKTOK } from "@/components/site-chrome";
 import { useProjects } from "@/lib/use-projects";
 import { fallbackScreenshotUrl, isLovableSite, orderProjects, screenshotUrl } from "@/lib/portfolio-data";
+import { getStoredReferralCode } from "@/lib/referral-attribution";
+import { contactSubmissionSchema } from "@/lib/affiliate-schemas";
+import { submitContactSubmission } from "@/lib/contact.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowRight, ArrowUpRight, Mail, Phone, MessageCircle, Instagram,
   Music2, Clock, ShieldCheck, Search, TrendingUp, Smartphone, Globe,
@@ -9,6 +17,16 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Altairagency24 — Custom Websites for Growing Brands" },
+      { name: "description", content: "Custom web design and development for South African businesses. Make your brand easier to trust, find, and buy from." },
+      { property: "og:title", content: "Altairagency24 — Custom Websites for Growing Brands" },
+      { property: "og:description", content: "Custom web design and development for South African businesses. Make your brand easier to trust, find, and buy from." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: HomePage,
 });
 
@@ -34,9 +52,7 @@ function Hero() {
           </p>
           <div className="flex flex-wrap items-center gap-3 md:justify-end">
             <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noreferrer"
+              href="#contact"
               className="inline-flex items-center gap-2 bg-foreground px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-background transition hover:-translate-y-0.5"
             >
               <MessageCircle className="h-4 w-4" /> Get a Quote
@@ -235,41 +251,114 @@ function Process() {
 }
 
 function Contact() {
+  const submitContact = useServerFn(submitContactSubmission);
+  const [referralCode, setReferralCode] = useState("");
+  const [fields, setFields] = useState({ name: "", email: "", phone: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    setReferralCode(getStoredReferralCode() ?? "");
+  }, []);
+
+  function updateField(key: keyof typeof fields, value: string) {
+    setFields((current) => ({ ...current, [key]: value }));
+    setSent(false);
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSent(false);
+
+    const parsed = contactSubmissionSchema.safeParse({
+      ...fields,
+      referral_code: referralCode.trim() || null,
+    });
+    if (!parsed.success) {
+      setError("Please check your details and add a message of at least 10 characters.");
+      return;
+    }
+
+    setSending(true);
+    try {
+      await submitContact({ data: parsed.data });
+      setFields({ name: "", email: "", phone: "", message: "" });
+      setSent(true);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Unable to send your request.");
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <section id="contact" className="border-b border-foreground bg-foreground text-background">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:py-28">
-        <div className="grid gap-12 md:grid-cols-[1.3fr_1fr]">
+        <div className="grid gap-12 md:grid-cols-[.8fr_1.2fr]">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.25em] opacity-60">05 — Contact</p>
             <h2 className="mt-4 text-5xl sm:text-6xl md:text-7xl">
               Let's <span className="font-serif-accent">talk.</span>
             </h2>
             <p className="mt-4 max-w-md opacity-80">
-              DM for a free quote — we usually reply within a couple of hours.
+              Tell us what you need and we’ll get back to you about your website project.
             </p>
             <span className="mt-6 inline-flex items-center gap-2 border border-background/40 px-3 py-1 text-xs uppercase tracking-widest">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Open now · 24 hours
             </span>
           </div>
-          <div className="grid gap-0 divide-y divide-background/20 border border-background/20">
-            <a href={WHATSAPP} target="_blank" rel="noreferrer" className="flex items-center gap-4 p-5 transition hover:bg-background hover:text-foreground">
+          <div className="mt-8 grid gap-0 divide-y divide-background/20 border-y border-background/20">
+            <a href={WHATSAPP} target="_blank" rel="noreferrer" className="flex items-center gap-4 py-4 transition hover:opacity-70">
               <MessageCircle className="h-5 w-5" /><div><div className="text-sm font-semibold uppercase tracking-wider">WhatsApp</div><div className="text-xs opacity-70">{PHONE}</div></div>
             </a>
-            <a href={`mailto:${EMAIL}`} className="flex items-center gap-4 p-5 transition hover:bg-background hover:text-foreground">
+            <a href={`mailto:${EMAIL}`} className="flex items-center gap-4 py-4 transition hover:opacity-70">
               <Mail className="h-5 w-5" /><div><div className="text-sm font-semibold uppercase tracking-wider">Email</div><div className="text-xs opacity-70">{EMAIL}</div></div>
             </a>
-            <a href={`tel:+27736627793`} className="flex items-center gap-4 p-5 transition hover:bg-background hover:text-foreground">
+            <a href="tel:+27736627793" className="flex items-center gap-4 py-4 transition hover:opacity-70">
               <Phone className="h-5 w-5" /><div><div className="text-sm font-semibold uppercase tracking-wider">Call</div><div className="text-xs opacity-70">{PHONE}</div></div>
             </a>
             <div className="grid grid-cols-2 divide-x divide-background/20">
-              <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="flex items-center gap-2 p-5 transition hover:bg-background hover:text-foreground">
+              <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="flex items-center gap-2 py-4 transition hover:opacity-70">
                 <Instagram className="h-5 w-5" /><span className="text-sm font-semibold uppercase tracking-wider">Instagram</span>
               </a>
-              <a href={TIKTOK} target="_blank" rel="noreferrer" className="flex items-center gap-2 p-5 transition hover:bg-background hover:text-foreground">
+              <a href={TIKTOK} target="_blank" rel="noreferrer" className="flex items-center gap-2 py-4 pl-4 transition hover:opacity-70">
                 <Music2 className="h-5 w-5" /><span className="text-sm font-semibold uppercase tracking-wider">TikTok</span>
               </a>
             </div>
           </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="grid gap-4 border border-background/25 p-5 sm:grid-cols-2 sm:p-7">
+          <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-wider">
+            Name
+            <Input required maxLength={100} autoComplete="name" value={fields.name} onChange={(event) => updateField("name", event.target.value)} className="border-background/30 bg-transparent text-background placeholder:text-background/55" />
+          </label>
+          <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-wider">
+            Email
+            <Input required type="email" maxLength={255} autoComplete="email" value={fields.email} onChange={(event) => updateField("email", event.target.value)} className="border-background/30 bg-transparent text-background placeholder:text-background/55" />
+          </label>
+          <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-wider">
+            WhatsApp / Phone
+            <Input type="tel" maxLength={40} autoComplete="tel" value={fields.phone} onChange={(event) => updateField("phone", event.target.value)} className="border-background/30 bg-transparent text-background placeholder:text-background/55" />
+          </label>
+          <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-wider">
+            Partner / Referral Code <span className="font-normal normal-case tracking-normal opacity-65">Optional</span>
+            <Input maxLength={32} value={referralCode} onChange={(event) => setReferralCode(event.target.value)} className="border-background/30 bg-transparent text-background placeholder:text-background/55" />
+          </label>
+          <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-wider sm:col-span-2">
+            What does your website need to do?
+            <Textarea required minLength={10} maxLength={1500} rows={4} value={fields.message} onChange={(event) => updateField("message", event.target.value)} className="border-background/30 bg-transparent text-background placeholder:text-background/55" />
+          </label>
+          <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+            <Button type="submit" disabled={sending} className="bg-background text-foreground hover:bg-background/85">
+              {sending ? "Sending…" : "Send quote request"} <ArrowRight className="h-4 w-4" />
+            </Button>
+            {sent && <p role="status" className="text-sm">Request sent. Thank you — we’ll be in touch.</p>}
+            {error && <p role="alert" className="text-sm text-red-200">{error}</p>}
+          </div>
+        </form>
         </div>
       </div>
     </section>

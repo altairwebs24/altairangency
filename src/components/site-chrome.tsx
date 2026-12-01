@@ -30,12 +30,11 @@ export function SiteHeader() {
           <a href="/#why" className="hover:opacity-60">Why</a>
           <a href="/#services" className="hover:opacity-60">Services</a>
           <Link to="/work" className="hover:opacity-60">Work</Link>
+          <Link to="/affiliates" className="hover:opacity-60">Affiliates</Link>
           <a href="/#contact" className="hover:opacity-60">Contact</a>
         </nav>
         <a
-          href={WHATSAPP}
-          target="_blank"
-          rel="noreferrer"
+          href="/#contact"
           className="inline-flex items-center gap-1.5 bg-foreground px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-background transition hover:opacity-90"
         >
           <MessageCircle className="h-3.5 w-3.5" /> Quote
@@ -59,6 +58,7 @@ export function SiteHeader() {
         <a href="/#why" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Why</a>
         <a href="/#services" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Services</a>
         <Link to="/work" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Work</Link>
+        <Link to="/affiliates" onClick={() => setMenuOpen(false)} className="border-b border-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest">Affiliates</Link>
         <a href="/#contact" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-xs font-semibold uppercase tracking-widest">Contact</a>
       </nav>
     </header>
@@ -76,9 +76,14 @@ export function SiteFooter() {
         <p className="text-[11px] uppercase tracking-widest text-foreground/60">
           © {new Date().getFullYear()} Altairwebs24 · Web Design & Development
         </p>
-        <Link to="/auth" className="text-[11px] uppercase tracking-widest text-foreground/60 hover:text-foreground">
-          Admin
-        </Link>
+        <nav className="flex items-center gap-5">
+          <Link to="/affiliates" className="text-[11px] uppercase tracking-widest text-foreground/60 hover:text-foreground">
+            Affiliates
+          </Link>
+          <Link to="/auth" className="text-[11px] uppercase tracking-widest text-foreground/60 hover:text-foreground">
+            Admin
+          </Link>
+        </nav>
       </div>
     </footer>
   );
