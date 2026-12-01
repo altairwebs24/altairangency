@@ -1,7 +1,9 @@
 # Task roadmap
 
 - [x] Add a responsive top menu for small screens.
-- [ ] Add private partner sign-up/sign-in and partner-code dashboard with partner names.
-- [ ] Track referrals and calculate R100 for referrals 1–50, then R200 for referrals 51–100; no later tier was specified.
-- [ ] Add an admin view to verify referrals and partner balances.
+- [ ] Add affiliate sign-up/sign-in with partner details and secure authentication.
+- [ ] Capture referral links for 60 days and include codes with quote requests.
+- [ ] Add the affiliate public page, private pricing, partner link, and earnings view.
+- [ ] Add admin review for affiliate applications, referred leads, conversions, and payouts.
 - [ ] Keep passwords and admin login credentials out of public storage.
+- [ ] Add affiliate navigation links and route-specific page metadata.

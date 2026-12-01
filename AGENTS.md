@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep partner commission tiers in a pure shared helper and mirror them in database-side approval logic so the published balance cannot be client-forged.
+- Create partner records from validated affiliate signup metadata with an auth lifecycle trigger, and keep quote leads separate from payout records so referral attribution stays auditable.

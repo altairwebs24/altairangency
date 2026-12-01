@@ -18,22 +18,38 @@ export type Database = {
         Row: {
           created_at: string
           display_name: string
+          email: string | null
           id: string
           partner_code: string
+          payout_method: string | null
+          phone: string | null
+          promotion_channel: string | null
+          status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
+          email?: string | null
           id?: string
           partner_code: string
+          payout_method?: string | null
+          phone?: string | null
+          promotion_channel?: string | null
+          status?: string
           user_id: string
         }
         Update: {
           created_at?: string
           display_name?: string
+          email?: string | null
           id?: string
           partner_code?: string
+          payout_method?: string | null
+          phone?: string | null
+          promotion_channel?: string | null
+          status?: string
           user_id?: string
         }
         Relationships: []
@@ -43,16 +59,19 @@ export type Database = {
           approved_at: string | null
           client_name: string
           commission_amount: number
+          contact_submission_id: string | null
           created_at: string
           id: string
           paid_at: string | null
           partner_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           client_name: string
           commission_amount?: number
+          contact_submission_id?: string | null
           created_at?: string
           id?: string
           paid_at?: string | null
@@ -63,6 +82,7 @@ export type Database = {
           approved_at?: string | null
           client_name?: string
           commission_amount?: number
+          contact_submission_id?: string | null
           created_at?: string
           id?: string
           paid_at?: string | null
@@ -71,6 +91,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "affiliate_referrals_contact_submission_id_fkey"
+            columns: ["contact_submission_id"]
+            isOneToOne: false
+            referencedRelation: "contact_submissions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "affiliate_referrals_partner_id_fkey"
             columns: ["partner_id"]
             isOneToOne: false
@@ -78,6 +105,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      contact_submissions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          phone: string
+          referral_code: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          phone?: string
+          referral_code?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+          referral_code?: string | null
+          status?: string
+        }
+        Relationships: []
       }
       projects: {
         Row: {
@@ -89,6 +150,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
