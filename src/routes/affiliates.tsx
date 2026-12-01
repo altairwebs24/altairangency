@@ -182,7 +182,7 @@ function AffiliatesPage() {
                 ["What counts as a referral?", "A prospective client sends a quote request using your partner link or code."],
                 ["When is commission approved?", "After the referred client pays a deposit, the agency confirms the conversion in your account."],
                 ["How are referrals tracked?", "A link click stores your code in the visitor’s browser for 60 days. The quote form also accepts the code directly."],
-                ["When can I see project pricing?", "The R1,700 website price is visible only to signed-in partners whose applications are approved."],
+                ["When can I see project pricing?", "Project pricing is visible only to signed-in partners whose applications are approved."],
                 ["Are payouts automatic?", "Your approved and paid commissions are tracked in your dashboard. The payout preference is collected with your application."],
               ].map(([question, answer]) => (
                 <details key={question} className="group py-5">

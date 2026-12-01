@@ -8,18 +8,25 @@ interface SavedReferral {
   expiresAt: number;
 }
 
+export function createSavedReferral(code: string, capturedAtMs = Date.now()): SavedReferral {
+  return {
+    code: code.toUpperCase(),
+    capturedAt: new Date(capturedAtMs).toISOString(),
+    expiresAt: capturedAtMs + REFERRAL_WINDOW_MS,
+  };
+}
+
+export function referralHasExpired(expiresAt: number, now = Date.now()): boolean {
+  return !Number.isFinite(expiresAt) || expiresAt <= now;
+}
+
 export function captureReferralFromCurrentUrl() {
   if (typeof window === "undefined") return;
 
   const code = new URLSearchParams(window.location.search).get("ref")?.trim();
   if (!code || !REFERRAL_CODE_PATTERN.test(code)) return;
 
-  const now = Date.now();
-  const referral: SavedReferral = {
-    code: code.toUpperCase(),
-    capturedAt: new Date(now).toISOString(),
-    expiresAt: now + REFERRAL_WINDOW_MS,
-  };
+  const referral = createSavedReferral(code);
 
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(referral));
@@ -40,7 +47,7 @@ export function getStoredReferralCode(): string | null {
       typeof referral.code !== "string" ||
       !REFERRAL_CODE_PATTERN.test(referral.code) ||
       typeof referral.expiresAt !== "number" ||
-      referral.expiresAt <= Date.now() ||
+      referralHasExpired(referral.expiresAt) ||
       typeof referral.capturedAt !== "string"
     ) {
       window.localStorage.removeItem(STORAGE_KEY);

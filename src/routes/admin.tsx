@@ -5,9 +5,25 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_EMAIL, THUMBNAIL_BUCKET, screenshotUrl, type Project } from "@/lib/portfolio-data";
 import { ArrowUp, ArrowDown, Trash2, Plus, LogOut, Loader2, ExternalLink, Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Partner = Tables<"affiliate_partners">;
+type AffiliateReferral = Tables<"affiliate_referrals">;
+type ContactSubmission = Tables<"contact_submissions">;
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Admin — Altairagency24" },
+      { name: "description", content: "Manage Altairagency24 portfolio projects, affiliate applications, referrals, and quote requests." },
+      { property: "og:title", content: "Admin — Altairagency24" },
+      { property: "og:description", content: "Private management for the Altairagency24 website and partner programme." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: AdminPage,
 });
 
@@ -60,7 +76,7 @@ function AdminPage() {
     );
   }
 
-  return <AdminDashboard email={user.email!} />;
+  return <AdminDashboard email={user.email ?? ""} />;
 }
 
 function AdminDashboard({ email }: { email: string }) {
@@ -71,6 +87,7 @@ function AdminDashboard({ email }: { email: string }) {
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [section, setSection] = useState<"projects" | "partners" | "referrals" | "leads">("projects");
 
   const { data: projects = [], refetch } = useQuery({
     queryKey: ["admin-projects"],
@@ -83,6 +100,62 @@ function AdminDashboard({ email }: { email: string }) {
       return (data ?? []) as Project[];
     },
   });
+
+  const { data: partners = [], refetch: refetchPartners } = useQuery<Partner[]>({
+    queryKey: ["admin-affiliate-partners"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_partners")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: referrals = [], refetch: refetchReferrals } = useQuery<AffiliateReferral[]>({
+    queryKey: ["admin-affiliate-referrals"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_referrals")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: submissions = [], refetch: refetchSubmissions } = useQuery<ContactSubmission[]>({
+    queryKey: ["admin-contact-submissions"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("contact_submissions")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  async function updatePartnerStatus(partner: Partner, status: "approved" | "rejected") {
+    const { error } = await supabase.from("affiliate_partners").update({ status }).eq("id", partner.id);
+    if (error) { alert(error.message); return; }
+    await refetchPartners();
+  }
+
+  async function updateReferralStatus(referral: AffiliateReferral, status: "approved" | "paid" | "rejected") {
+    const { error } = await supabase.from("affiliate_referrals").update({ status }).eq("id", referral.id);
+    if (error) { alert(error.message); return; }
+    await refetchReferrals();
+  }
+
+  async function updateSubmissionStatus(submission: ContactSubmission, status: "contacted" | "closed") {
+    const { error } = await supabase.from("contact_submissions").update({ status }).eq("id", submission.id);
+    if (error) { alert(error.message); return; }
+    await refetchSubmissions();
+  }
 
   async function uploadThumb(p: Project, file: File) {
     const ext = file.name.split(".").pop() || "jpg";
@@ -175,10 +248,25 @@ function AdminDashboard({ email }: { email: string }) {
         </div>
       </header>
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="text-2xl font-bold">Manage portfolio</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Add new projects — they appear on your homepage instantly.</p>
+        <h1 className="text-2xl font-bold">Agency management</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Manage projects, partner applications, referrals, and quote requests.</p>
 
-        <form onSubmit={addProject} className="mt-6 space-y-3 rounded-2xl border border-border bg-background p-5">
+        <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Management sections">
+          {([
+            ["projects", "Projects"],
+            ["partners", "Partners"],
+            ["referrals", "Referrals"],
+            ["leads", "Quote requests"],
+          ] as const).map(([key, label]) => (
+            <Button key={key} type="button" size="sm" variant={section === key ? "default" : "outline"} role="tab" aria-selected={section === key} onClick={() => setSection(key)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+
+        {section === "projects" && <>
+        <h2 className="mt-6 text-lg font-semibold">Manage portfolio</h2>
+        <form onSubmit={addProject} className="mt-3 space-y-3 rounded-md border border-border bg-background p-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <input
               required
@@ -230,6 +318,94 @@ function AdminDashboard({ email }: { email: string }) {
             />
           ))}
         </div>
+        </>}
+
+        {section === "partners" && (
+          <section className="mt-6">
+            <h2 className="text-lg font-semibold">Partner applications</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Approve an application to reveal partner pricing and activate its referral code.</p>
+            {partners.length === 0 ? <p className="mt-5 border-y border-border py-5 text-sm text-muted-foreground">No partner applications yet.</p> : (
+              <div className="mt-4 divide-y divide-border border-y border-border">
+                {partners.map((partner) => (
+                  <article key={partner.id} className="grid gap-4 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold">{partner.display_name}</h3>
+                        <span className="text-[11px] uppercase tracking-widest text-muted-foreground">{partner.status}</span>
+                      </div>
+                      <p className="mt-1 break-all text-sm text-muted-foreground">{partner.email ?? "No email saved"} · {partner.phone ?? "No phone saved"}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Payout: {partner.payout_method?.replaceAll("_", " ") ?? "—"} · Channel: {partner.promotion_channel ?? "—"}</p>
+                      {partner.status === "approved" && <p className="mt-2 text-xs">Partner code: <code>{partner.partner_code}</code></p>}
+                    </div>
+                    {partner.status === "pending" && (
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" onClick={() => updatePartnerStatus(partner, "approved")}>Approve partner</Button>
+                        <Button size="sm" variant="outline" onClick={() => updatePartnerStatus(partner, "rejected")}>Decline</Button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {section === "referrals" && (
+          <section className="mt-6">
+            <h2 className="text-lg font-semibold">Referred leads and payouts</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Confirm a deposit before approving a referral; the database sets its commission automatically.</p>
+            {referrals.length === 0 ? <p className="mt-5 border-y border-border py-5 text-sm text-muted-foreground">No referred leads yet.</p> : (
+              <div className="mt-4 divide-y divide-border border-y border-border">
+                {referrals.map((referral) => {
+                  const partner = partners.find((item) => item.id === referral.partner_id);
+                  return (
+                    <article key={referral.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+                      <div>
+                        <h3 className="font-semibold">{referral.client_name}</h3>
+                        <p className="mt-1 text-xs text-muted-foreground">Partner: {partner?.display_name ?? "Partner account"} · {referral.status} · {new Date(referral.created_at).toLocaleDateString("en-ZA")}</p>
+                        <p className="mt-1 text-sm">Commission: R{referral.commission_amount}</p>
+                      </div>
+                      {referral.status === "pending" && (
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" onClick={() => updateReferralStatus(referral, "approved")}>Confirm deposit</Button>
+                          <Button size="sm" variant="outline" onClick={() => updateReferralStatus(referral, "rejected")}>Reject</Button>
+                        </div>
+                      )}
+                      {referral.status === "approved" && <Button size="sm" variant="outline" onClick={() => updateReferralStatus(referral, "paid")}>Mark paid</Button>}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {section === "leads" && (
+          <section className="mt-6">
+            <h2 className="text-lg font-semibold">Quote requests</h2>
+            <p className="mt-1 text-sm text-muted-foreground">New website requests are stored here. Referral codes are connected to approved partner accounts.</p>
+            {submissions.length === 0 ? <p className="mt-5 border-y border-border py-5 text-sm text-muted-foreground">No quote requests yet.</p> : (
+              <div className="mt-4 divide-y divide-border border-y border-border">
+                {submissions.map((submission) => (
+                  <article key={submission.id} className="py-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-semibold">{submission.name}</h3>
+                        <p className="mt-1 break-all text-sm text-muted-foreground">{submission.email} · {submission.phone || "No phone provided"}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{new Date(submission.created_at).toLocaleString("en-ZA")} · {submission.status}{submission.referral_code ? ` · Code ${submission.referral_code}` : ""}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        {submission.status === "new" && <Button size="sm" variant="outline" onClick={() => updateSubmissionStatus(submission, "contacted")}>Mark contacted</Button>}
+                        {submission.status !== "closed" && <Button size="sm" variant="outline" onClick={() => updateSubmissionStatus(submission, "closed")}>Close</Button>}
+                      </div>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap text-sm text-foreground/80">{submission.message}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

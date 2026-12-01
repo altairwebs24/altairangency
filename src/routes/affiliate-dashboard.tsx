@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { totalCommissionForReferralCount } from "@/lib/affiliate-commission";
+import { canViewPartnerPricing } from "@/lib/affiliate-access";
 
 export const Route = createFileRoute("/affiliate-dashboard")({
   ssr: false,
@@ -37,7 +38,7 @@ function AffiliateDashboardPage() {
   const [checking, setChecking] = useState(true);
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
-  const [projectValue, setProjectValue] = useState(1700);
+  const [projectValue, setProjectValue] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -67,6 +68,24 @@ function AffiliateDashboardPage() {
   });
 
   const partner = partnerQuery.data as Tables<"affiliate_partners"> | null | undefined;
+  const pricingQuery = useQuery({
+    queryKey: ["affiliate-private-pricing", partner?.id],
+    enabled: Boolean(partner && canViewPartnerPricing(partner.status)),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_program_settings")
+        .select("project_price")
+        .eq("id", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.project_price ?? null;
+    },
+  });
+  const projectPrice = pricingQuery.data ?? null;
+  useEffect(() => {
+    if (typeof projectPrice === "number" && projectValue === 0) setProjectValue(projectPrice);
+  }, [projectPrice, projectValue]);
+
   const referralsQuery = useQuery({
     queryKey: ["affiliate-referrals", partner?.id],
     enabled: Boolean(partner?.id),
@@ -110,7 +129,7 @@ function AffiliateDashboardPage() {
     .filter((referral) => referral.status === "paid")
     .reduce((total, referral) => total + referral.commission_amount, 0);
   const awaitingPayout = earned - paid;
-  const estimatedClients = Math.round(projectValue / 1700);
+  const estimatedClients = projectPrice && projectValue ? Math.round(projectValue / projectPrice) : 0;
   const estimatedCommission = totalCommissionForReferralCount(estimatedClients);
 
   return (
@@ -148,6 +167,11 @@ function AffiliateDashboardPage() {
             <h2 className="mt-4 text-3xl">Your application was not approved.</h2>
             <p className="mt-4 text-foreground/70">If you think this is a mistake, contact {" "}<a className="underline" href="mailto:Altairwebs24@gmail.com">Altairagency24</a>.</p>
           </section>
+        ) : !canViewPartnerPricing(partner.status) ? (
+          <section className="max-w-2xl py-16">
+            <p className="text-xs font-semibold uppercase tracking-widest text-foreground/60">Application status</p>
+            <h2 className="mt-4 text-3xl">Partner access is not available yet.</h2>
+          </section>
         ) : (
           <div className="py-8">
             <section className="grid gap-0 border-y border-foreground sm:grid-cols-3 sm:divide-x sm:divide-foreground">
@@ -181,18 +205,18 @@ function AffiliateDashboardPage() {
 
               <div className="border-l border-foreground pl-6">
                 <p className="text-xs font-semibold uppercase tracking-widest text-foreground/55">Partner-only project price</p>
-                <p className="mt-3 text-5xl">R1,700</p>
+                <p className="mt-3 text-5xl">{typeof projectPrice === "number" ? money.format(projectPrice) : "Loading…"}</p>
                 <p className="mt-2 text-sm text-foreground/60">Website project price for referred clients.</p>
               </div>
             </section>
 
-            <section className="mt-14 border-t border-foreground pt-8">
+            {typeof projectPrice === "number" && projectPrice > 0 && <section className="mt-14 border-t border-foreground pt-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-widest text-foreground/55">Commission calculator</p>
                   <h2 className="mt-2 text-2xl">Model client project value</h2>
                 </div>
-                <p className="text-sm text-foreground/65">At R1,700 per website</p>
+                <p className="text-sm text-foreground/65">Using your partner-only website price</p>
               </div>
               <label className="mt-8 block max-w-3xl">
                 <span className="flex flex-wrap justify-between gap-2 text-sm font-semibold">
@@ -200,10 +224,10 @@ function AffiliateDashboardPage() {
                 </span>
                 <input
                   type="range"
-                  min={1700}
-                  max={42500}
-                  step={1700}
-                  value={projectValue}
+                  min={projectPrice}
+                  max={projectPrice * 25}
+                  step={projectPrice}
+                  value={projectValue || projectPrice}
                   onChange={(event) => setProjectValue(Number(event.target.value))}
                   aria-label="Total website project value"
                   className="mt-4 w-full accent-foreground"
@@ -214,7 +238,7 @@ function AffiliateDashboardPage() {
                 <div><p className="text-xs uppercase tracking-widest text-foreground/55">Estimated commission</p><p className="mt-1 text-2xl">{money.format(estimatedCommission)}</p></div>
               </div>
               <p className="mt-3 max-w-3xl text-xs leading-relaxed text-foreground/55">Estimate uses the current R50 first-five, then R100 per converted referral schedule. Commissions are approved after the referred client’s deposit is confirmed.</p>
-            </section>
+            </section>}
 
             <section className="mt-14 border-t border-foreground pt-8">
               <div className="flex items-end justify-between gap-4">

@@ -308,7 +308,6 @@ function Contact() {
             <span className="mt-6 inline-flex items-center gap-2 border border-background/40 px-3 py-1 text-xs uppercase tracking-widest">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> Open now · 24 hours
             </span>
-          </div>
           <div className="mt-8 grid gap-0 divide-y divide-background/20 border-y border-background/20">
             <a href={WHATSAPP} target="_blank" rel="noreferrer" className="flex items-center gap-4 py-4 transition hover:opacity-70">
               <MessageCircle className="h-5 w-5" /><div><div className="text-sm font-semibold uppercase tracking-wider">WhatsApp</div><div className="text-xs opacity-70">{PHONE}</div></div>
@@ -328,7 +327,7 @@ function Contact() {
               </a>
             </div>
           </div>
-        </div>
+          </div>
 
         <form onSubmit={handleSubmit} className="grid gap-4 border border-background/25 p-5 sm:grid-cols-2 sm:p-7">
           <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-wider">
@@ -356,7 +355,7 @@ function Contact() {
               {sending ? "Sending…" : "Send quote request"} <ArrowRight className="h-4 w-4" />
             </Button>
             {sent && <p role="status" className="text-sm">Request sent. Thank you — we’ll be in touch.</p>}
-            {error && <p role="alert" className="text-sm text-red-200">{error}</p>}
+            {error && <p role="alert" className="text-sm text-background/80">{error}</p>}
           </div>
         </form>
         </div>

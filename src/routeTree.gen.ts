@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AffiliateDashboardRouteImport } from './routes/affiliate-dashboard'
+import { Route as AffiliatesRouteImport } from './routes/affiliates'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WorkRouteImport } from './routes/work'
 
@@ -22,6 +24,16 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AffiliateDashboardRoute = AffiliateDashboardRouteImport.update({
+  id: '/affiliate-dashboard',
+  path: '/affiliate-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AffiliatesRoute = AffiliatesRouteImport.update({
+  id: '/affiliates',
+  path: '/affiliates',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -38,12 +50,16 @@ const WorkRoute = WorkRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate-dashboard': typeof AffiliateDashboardRoute
+  '/affiliates': typeof AffiliatesRoute
   '/auth': typeof AuthRoute
   '/work': typeof WorkRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate-dashboard': typeof AffiliateDashboardRoute
+  '/affiliates': typeof AffiliatesRoute
   '/auth': typeof AuthRoute
   '/work': typeof WorkRoute
 }
@@ -51,20 +67,33 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate-dashboard': typeof AffiliateDashboardRoute
+  '/affiliates': typeof AffiliatesRoute
   '/auth': typeof AuthRoute
   '/work': typeof WorkRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/auth' | '/work'
+  fullPaths:
+    '/' | '/admin' | '/affiliate-dashboard' | '/affiliates' | '/auth' | '/work'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/auth' | '/work'
-  id: '__root__' | '/' | '/admin' | '/auth' | '/work'
+  to:
+    '/' | '/admin' | '/affiliate-dashboard' | '/affiliates' | '/auth' | '/work'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/affiliate-dashboard'
+    | '/affiliates'
+    | '/auth'
+    | '/work'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AffiliateDashboardRoute: typeof AffiliateDashboardRoute
+  AffiliatesRoute: typeof AffiliatesRoute
   AuthRoute: typeof AuthRoute
   WorkRoute: typeof WorkRoute
 }
@@ -83,6 +112,20 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/affiliate-dashboard': {
+      id: '/affiliate-dashboard'
+      path: '/affiliate-dashboard'
+      fullPath: '/affiliate-dashboard'
+      preLoaderRoute: typeof AffiliateDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/affiliates': {
+      id: '/affiliates'
+      path: '/affiliates'
+      fullPath: '/affiliates'
+      preLoaderRoute: typeof AffiliatesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -105,6 +148,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AffiliateDashboardRoute: AffiliateDashboardRoute,
+  AffiliatesRoute: AffiliatesRoute,
   AuthRoute: AuthRoute,
   WorkRoute: WorkRoute,
 }

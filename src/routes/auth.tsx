@@ -6,6 +6,16 @@ import { Loader2, LogIn } from "lucide-react";
 const LOGO_URL = "/altair-logo.png";
 
 export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Admin Sign In — Altairagency24" },
+      { name: "description", content: "Sign in to manage Altairagency24 website projects." },
+      { property: "og:title", content: "Admin Sign In — Altairagency24" },
+      { property: "og:description", content: "Secure sign-in for Altairagency24 site administration." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: AuthPage,
 });
 

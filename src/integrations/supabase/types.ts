@@ -54,6 +54,25 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_program_settings: {
+        Row: {
+          id: boolean
+          project_price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          project_price: number
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          project_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       affiliate_referrals: {
         Row: {
           approved_at: string | null

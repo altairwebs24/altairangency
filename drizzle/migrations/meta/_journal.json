@@ -15,6 +15,13 @@
       "when": 1796122080829,
       "tag": "0001_complete_affiliate_program",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796122653160,
+      "tag": "0002_private_affiliate_project_price",
+      "breakpoints": true
     }
   ]
 }

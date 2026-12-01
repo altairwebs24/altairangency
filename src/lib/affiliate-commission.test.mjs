@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
-import { commissionForReferralNumber } from "./affiliate-commission.ts";
-import { totalCommissionForReferralCount } from "./affiliate-commission.ts";
+import { commissionForReferralNumber, totalCommissionForReferralCount } from "./affiliate-commission.ts";
 
 test("the first five converted referrals earn R50 each", () => {
   expect(commissionForReferralNumber(1)).toBe(50);
